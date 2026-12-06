@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://images.openfoodfacts.org; connect-src 'self' https://world.openfoodfacts.org; media-src blob: mediastream:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://images.openfoodfacts.org https://images.openbeautyfacts.org; connect-src 'self' https://world.openfoodfacts.org https://world.openbeautyfacts.org; media-src blob: mediastream:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="format-detection" content="telephone=no">
@@ -209,6 +209,19 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
 .toast{position:fixed;left:50%;top:calc(var(--safe-t) + 12px);transform:translate(-50%,calc(-100% - var(--safe-t) - 40px));opacity:0;visibility:hidden;transition:transform .3s,opacity .3s,visibility 0s .3s;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:15px;font-weight:600;z-index:30;max-width:90vw;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s,opacity .3s}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tiles.t3{grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tiles.t3 .tile{padding:12px 10px}
+.tiles.t3 .tile small{font-size:11px}
+.tiles.t3 .tile b{font-size:16px;gap:4px}
+.tiles.t3 .tile b svg{width:18px;height:18px;flex:none}
+.kind{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--unk-bg);border-radius:99px;padding:3px 9px;margin-bottom:10px}
+.harm{border-left:4px solid var(--c);padding:8px 0 8px 12px;margin:8px 0}
+.harm .hh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.harm .hh b{font-size:16px}
+.harm .lv{flex:none;font-size:12px;font-weight:700;color:var(--c);background:var(--cb);border-radius:99px;padding:2px 8px}
+.harm p{margin:3px 0 0;font-size:14px}
+.harm p.tm{color:var(--text);font-weight:600}
+.cmode{margin:0 0 14px;padding:0}
 </style>
 </head>
 <body>
@@ -245,8 +258,9 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
   <section id="v-check" class="view" aria-label="Zutaten prüfen">
     <div class="page">
       <h1>Zutaten prüfen</h1>
-      <p class="sub">Produkt nicht gefunden? Zutatenliste fotografieren oder abtippen – Texterkennung und Prüfung laufen komplett auf deinem Handy.</p>
-      <button class="btn" id="bOcr"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Zutatenliste fotografieren</button>
+      <div class="fchips cmode" id="checkMode" role="group" aria-label="Art des Produkts"><button data-m="food" aria-pressed="true">Lebensmittel</button><button data-m="beauty" aria-pressed="false">Kosmetik</button></div>
+      <p class="sub" id="checkSub">Produkt nicht gefunden? Zutatenliste fotografieren oder abtippen – Texterkennung und Prüfung laufen komplett auf deinem Handy.</p>
+      <button class="btn" id="bOcr"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span id="bOcrT">Zutatenliste fotografieren</span></button>
       <div id="ocrStatus" class="note mt" hidden></div>
       <textarea id="ingrIn" class="mt" placeholder="…oder hier eintippen bzw. einfügen. Tipp: Ins Feld tippen und „Text scannen“ wählen." autocapitalize="sentences"></textarea>
       <div class="row mt"><button class="btn sec" id="bClear">Leeren</button><button class="btn" id="bCheck">Prüfen</button></div>
@@ -262,7 +276,7 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
       <div id="histTools" hidden>
         <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="histQ" placeholder="Produkt, Marke, Zutat oder Nummer" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
         <div class="fchips" id="histF" role="group" aria-label="Filter">
-          <button data-f="" aria-pressed="true">Alle</button><button data-f="vegan" aria-pressed="false">Vegan</button><button data-f="veg" aria-pressed="false">Vegetarisch</button><button data-f="meat" aria-pressed="false">Nicht vegetarisch</button><button data-f="unk" aria-pressed="false">Unklar</button>
+          <button data-f="" aria-pressed="true">Alle</button><button data-f="vegan" aria-pressed="false">Vegan</button><button data-f="veg" aria-pressed="false">Vegetarisch</button><button data-f="meat" aria-pressed="false">Nicht vegetarisch</button><button data-f="unk" aria-pressed="false">Unklar</button><button data-f="cos" aria-pressed="false">Kosmetik</button>
         </div>
       </div>
       <ul class="hist" id="histList"></ul>
@@ -277,7 +291,7 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
       <div class="card">
         <label class="set"><span class="t"><b>Offline-Modus</b><span>Nie etwas senden. Scans werden nur mit dem Verlauf abgeglichen, sonst Zutaten selbst prüfen.</span></span><span class="sw"><input type="checkbox" data-set="offline"><i></i></span></label>
         <label class="set"><span class="t"><b>Verlauf speichern</b><span>Gescannte Produkte lokal merken (max. 200).</span></span><span class="sw"><input type="checkbox" data-set="history"><i></i></span></label>
-        <label class="set"><span class="t"><b>Produktfotos laden</b><span>Lädt das Bild von images.openfoodfacts.org (zusätzliche Verbindung).</span></span><span class="sw"><input type="checkbox" data-set="images"><i></i></span></label>
+        <label class="set"><span class="t"><b>Produktfotos laden</b><span>Lädt das Bild von images.openfoodfacts.org bzw. images.openbeautyfacts.org (zusätzliche Verbindung).</span></span><span class="sw"><input type="checkbox" data-set="images"><i></i></span></label>
         <label class="set"><span class="t"><b>Kamera sofort starten</b><span>Beim Öffnen der App direkt scannen.</span></span><span class="sw"><input type="checkbox" data-set="autostart"><i></i></span></label>
         <label class="set"><span class="t"><b>Ton bei Treffer</b><span>Kurzer Piepton.</span></span><span class="sw"><input type="checkbox" data-set="sound"><i></i></span></label>
         <label class="set"><span class="t"><b>Vibration bei Treffer</b><span>Kurzes Vibrieren, wenn ein Barcode erkannt wurde.</span></span><span class="sw"><input type="checkbox" data-set="haptic"><i></i></span></label>
@@ -286,19 +300,19 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
         <summary><span class="dic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="t"><b>Datenschutz</b><span>Kein Konto, keine Werbung, kein Tracking</span></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></summary>
         <ul class="privacy">
           <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Kamera:</b> Das Bild wird nur im Arbeitsspeicher nach Barcodes durchsucht – nichts wird gespeichert oder gesendet. Die Kamera geht nach 90 Sekunden ohne Treffer und beim Verlassen der App automatisch aus.</span></li>
-          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Produktabfrage:</b> Nur die Barcode-Nummer geht an die gemeinnützige Datenbank <b>Open Food Facts</b> – ohne Cookies, ohne Referrer, ohne Kennung. Wie bei jeder Internetverbindung sieht der Server dabei deine IP-Adresse.</span></li>
-          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Bewertung:</b> Ob etwas vegan oder vegetarisch ist, berechnet die App selbst auf deinem Handy – mit einer eingebauten Zutaten-Datenbank (aus Open Food Facts, rund 4.800 Einträge, wird täglich automatisch aktualisiert<span id="taxDate"></span>) und eigenen Regeln.</span></li>
-          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Zutaten-Fotos:</b> Die Texterkennung läuft auf deinem Handy. Das Foto verlässt das Gerät nie und wird nicht gespeichert. Beim ersten Mal lädt die App dafür einmalig ca. 5 MB von ihrer eigenen Adresse.</span></li>
-          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Keine Fremd-Inhalte:</b> Keine Schriftarten, Skripte oder Statistik-Dienste von Dritten. Eine Sicherheitsrichtlinie (CSP) erlaubt technisch nur Verbindungen zur App-Adresse selbst und zu Open Food Facts.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Produktabfrage:</b> Nur die Barcode-Nummer geht an die gemeinnützige Datenbank <b>Open Food Facts</b> – und nur wenn das Produkt dort nicht steht (z. B. Kosmetik), an die Schwester-Datenbank <b>Open Beauty Facts</b>. Ohne Cookies, ohne Referrer, ohne Kennung. Wie bei jeder Internetverbindung sieht der Server dabei deine IP-Adresse.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Bewertung:</b> Ob etwas vegan oder vegetarisch ist, berechnet die App selbst auf deinem Handy – mit einer eingebauten Zutaten-Datenbank (aus Open Food Facts, rund 4.800 Einträge, wird täglich automatisch aktualisiert<span id="taxDate"></span>) und eigenen Regeln. Kosmetik prüft sie mit einer eingebauten Liste tierischer und bedenklicher Inhaltsstoffe.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Zutaten-Fotos:</b> Die Texterkennung läuft auf deinem Handy. Das Foto verlässt das Gerät nie und wird nicht gespeichert. Beim ersten Mal lädt die App dafür einmalig ca. 8 MB (Deutsch und Englisch) von ihrer eigenen Adresse. Lesefehler werden danach mit einem eingebauten Wörterbuch (EU-Inhaltsstoffliste CosIng und Zutaten-Datenbank) automatisch korrigiert.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Keine Fremd-Inhalte:</b> Keine Schriftarten, Skripte oder Statistik-Dienste von Dritten. Eine Sicherheitsrichtlinie (CSP) erlaubt technisch nur Verbindungen zur App-Adresse selbst und zu Open Food Facts / Open Beauty Facts.</span></li>
           <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Verlauf:</b> Bleibt nur auf diesem Gerät und lässt sich abschalten oder löschen. Bereits gescannte Produkte werden aus dem Verlauf angezeigt, ohne erneut im Internet zu fragen.</span></li>
         </ul>
       </details>
       <div class="card">
         <h2>Wichtiger Hinweis</h2>
-        <p>Die Daten stammen aus einer freien Community-Datenbank und können unvollständig oder veraltet sein. Bei Allergien oder strenger Ernährung im Zweifel immer die Zutatenliste auf der Packung prüfen.</p>
+        <p>Die Daten stammen aus einer freien Community-Datenbank und können unvollständig oder veraltet sein. Bei Allergien oder strenger Ernährung im Zweifel immer die Zutatenliste auf der Packung prüfen. Die Kosmetik-Bewertung ersetzt keine ärztliche Beratung.</p>
       </div>
       <button class="btn danger" id="bWipe">Alle App-Daten löschen</button>
-      <p class="src">VeganToGo 1.5 · Barcode: ZXing (Apache-2.0) · Texterkennung: Tesseract.js (Apache-2.0) · Daten & Zutaten-Datenbank: Open Food Facts (ODbL)</p>
+      <p class="src">VeganToGo 1.6 · Barcode: ZXing (Apache-2.0) · Texterkennung: Tesseract.js (Apache-2.0) · Daten & Zutaten-Datenbank: Open Food Facts, Kosmetik: Open Beauty Facts (ODbL)</p>
     </div>
   </section>
 </main>
@@ -548,6 +562,370 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VCAnalyse = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>/* VeganToGo – Kosmetik-Prüfung (läuft komplett lokal auf dem Gerät)
+ * Prüft eine INCI-Liste auf tierische Stoffe und auf bedenkliche / umstrittene Inhaltsstoffe
+ * und wertet Siegel zu Tierversuchen aus. Läuft im Browser und unter Node.
+ *
+ * Stufen der Inhaltsstoffe:
+ *   hoch   = in der EU verboten, als krebserregend / fortpflanzungsgefährdend eingestuft
+ *            oder als hormonell wirksam stark im Verdacht
+ *   mittel = starke Allergene, umstrittene UV-Filter, Ewigkeits- und Umweltgifte
+ *   gering = Hinweise (Duftstoff-Allergene, Mikroplastik, Mineralöl, PEG …)
+ */
+(function (root) {
+  'use strict';
+  var B = '(?:^|[^a-z0-9])';   // Wortanfang
+  var A = '(?![a-z0-9])';      // Wortende
+  function w(list) { return B + '(?:' + list.join('|') + ')' + A; }
+
+  /* ---------- tierische Stoffe ---------- */
+  // vegan / veg: 'no' | 'maybe' | null
+  var ANIMAL = [
+    { k: 'Karmin (Läuse)', re: w(['carmine', 'karmin', 'cochineal', 'cochenille', 'ci ?75470', 'natural red 4', 'carminic acid']), veg: 'no', vegan: 'no' },
+    { k: 'Kollagen', re: w(['(?:hydrolyzed |soluble |atelo)?collagen', 'kollagen']), veg: 'no', vegan: 'no' },
+    { k: 'Elastin', re: w(['(?:hydrolyzed )?elastin']), veg: 'no', vegan: 'no' },
+    { k: 'Gelatine', re: w(['gelatine?', 'hydrolyzed gelatin']), veg: 'no', vegan: 'no' },
+    { k: 'Tierfett (Talg)', re: w(['tallow', 'sodium tallowate', 'tallow acid', 'tallowamide', 'adeps bovis', 'talg']), veg: 'no', vegan: 'no' },
+    { k: 'Plazenta', re: w(['placenta(?: extract| protein)?', 'plazenta']), veg: 'no', vegan: 'no' },
+    { k: 'Nerz-/Emuöl', re: w(['mink oil', 'mustela', 'emu oil', 'dromiceius']), veg: 'no', vegan: 'no' },
+    { k: 'Fischöl / Fisch', re: w(['fish oil', 'piscum', 'cod liver oil', 'gadi iecur', 'caviar extract', 'fish collagen']), veg: 'no', vegan: 'no' },
+    { k: 'Keratin', re: w(['(?:hydrolyzed )?keratin']), veg: 'maybe', vegan: 'no' },
+    { k: 'Seide', re: w(['serica', 'sericin', 'silk(?: powder| protein| amino acids)?', 'hydrolyzed silk', 'fibroin']), veg: 'maybe', vegan: 'no' },
+    { k: 'Perle', re: w(['pearl powder', 'pearl extract', 'hydrolyzed pearl', 'conchiolin']), veg: 'maybe', vegan: 'no' },
+    { k: 'Moschus/Zibet/Bibergeil', re: w(['castoreum', 'civet', 'zibet', 'ambergris']), veg: 'maybe', vegan: 'no' },
+    { k: 'Lanolin (Wollfett)', re: w(['lanolin(?: alcohol| oil| wax)?', 'lanolin', 'adeps lanae', 'cera lanae', 'laneth-?\\d+', 'lanolin acid', 'wollwachs', 'wollfett']), veg: null, vegan: 'no' },
+    { k: 'Bienenwachs', re: w(['cera alba', 'cera flava', 'beeswax', 'bienenwachs']), veg: null, vegan: 'no' },
+    { k: 'Honig & Bienenprodukte', re: w(['mel', 'mel extract', 'honey(?: extract)?', 'honig', 'propolis(?: extract| cera)?', 'royal jelly', 'gel[ée]e royale', 'bee venom', 'apis mellifera']), veg: null, vegan: 'no' },
+    { k: 'Milch', re: w(['lac', 'lactis(?: proteinum)?', 'milk(?: protein| extract| powder)?', 'milch', 'lactose', 'casein', 'whey(?: protein)?', 'yogurt', 'goat milk', 'butyrum', 'colostrum']), veg: null, vegan: 'no' },
+    { k: 'Ei', re: w(['ovum', 'egg(?: yolk| white| extract)?', 'ovalbumin', 'albumen', 'eigelb']), veg: null, vegan: 'no' },
+    { k: 'Schneckenschleim', re: w(['snail secretion(?: filtrate)?', 'snail mucin', 'helix aspersa', 'cryptomphalus aspersa']), veg: null, vegan: 'no' },
+    { k: 'Schellack', re: w(['shellac', 'schellack']), veg: null, vegan: 'no' },
+    { k: 'Guanin (oft Fischschuppen)', re: w(['guanine', 'ci ?75170']), veg: 'maybe', vegan: 'maybe' },
+    { k: 'Squalen (evtl. Haileber)', re: w(['squalene']), veg: 'maybe', vegan: 'maybe' },
+    { k: 'Cholesterin (oft Wollfett)', re: w(['cholesterol']), veg: null, vegan: 'maybe' },
+    { k: 'Chitosan (oft Krebstiere)', re: w(['chitosan', 'chitin']), veg: 'maybe', vegan: 'maybe' }
+  ];
+
+  /* ---------- bedenkliche / umstrittene Inhaltsstoffe ---------- */
+  // Reihenfolge = Priorität (spezifisch vor allgemein; markierte Stellen werden nicht doppelt gezählt)
+  var HARM = [
+    // ---- hoch ----
+    { k: 'Lilial', lvl: 'hoch', why: 'In der EU seit 2022 verboten – fortpflanzungsgefährdend.', re: w(['butylphenyl methylpropional', 'lilial']) },
+    { k: 'Lyral', lvl: 'hoch', why: 'In der EU seit 2021 verboten – sehr starkes Kontaktallergen.', re: w(['hydroxyisohexyl 3-cyclohexene carboxaldehyde', 'lyral']) },
+    { k: 'Verbotenes Paraben', lvl: 'hoch', why: 'In der EU seit 2014 verboten (hormonelle Wirkung nicht ausgeschlossen).', re: w(['isopropylparaben', 'isobutylparaben', 'phenylparaben', 'benzylparaben', 'pentylparaben']) },
+    { k: 'Propyl-/Butylparaben', lvl: 'hoch', why: 'Stehen im Verdacht, hormonell zu wirken. Nur in geringen Mengen erlaubt, in Windelbereich-Produkten für Kleinkinder verboten.', re: w(['propylparaben', 'butylparaben', 'sodium propylparaben', 'sodium butylparaben']) },
+    { k: 'Formaldehyd', lvl: 'hoch', why: 'Krebserregend (EU-Einstufung) und starkes Allergen.', re: w(['formaldehyde', 'formalin', 'methylene glycol', 'formaldehyd']) },
+    { k: 'Formaldehyd-Abspalter', lvl: 'hoch', why: 'Konservierer, der nach und nach Formaldehyd freisetzt (krebserregend, allergen).', re: w(['dmdm hydantoin', 'imidazolidinyl urea', 'diazolidinyl urea', 'quaternium-15', '2-bromo-2-nitropropane-1,3-diol', 'bronopol', '5-bromo-5-nitro-1,3-dioxane', 'sodium hydroxymethylglycinate', 'methenamine', 'benzylhemiformal', 'glyoxal']) },
+    { k: 'Triclosan / Triclocarban', lvl: 'hoch', why: 'Antibakteriell; hormonell wirksam im Verdacht, fördert Resistenzen, schädlich für Gewässer.', re: w(['triclosan', 'triclocarban']) },
+    { k: 'Benzophenon-3', lvl: 'hoch', why: 'UV-Filter, steht im Verdacht, hormonell zu wirken; Menge in der EU stark begrenzt.', re: w(['benzophenone-3', 'oxybenzone']) },
+    { k: '4-MBC', lvl: 'hoch', why: 'UV-Filter, hormonell wirksam – in der EU seit 2025 verboten.', re: w(['4-methylbenzylidene camphor', '4-mbc', 'enzacamene']) },
+    { k: 'Octinoxat', lvl: 'hoch', why: 'UV-Filter, steht im Verdacht, hormonell zu wirken.', re: w(['ethylhexyl methoxycinnamate', 'octinoxate', 'octyl methoxycinnamate']) },
+    { k: 'Zyklisches Silikon D4', lvl: 'hoch', why: 'Fortpflanzungsgefährdend, reichert sich in der Umwelt an; in abwaschbaren Produkten verboten.', re: w(['cyclotetrasiloxane', 'octamethylcyclotetrasiloxane', 'd4']) },
+    { k: 'BHA', lvl: 'hoch', why: 'Antioxidans, möglicherweise krebserregend (IARC 2B), hormonell wirksam im Verdacht.', re: w(['bha', 'butylated hydroxyanisole']) },
+    { k: 'Hydrochinon', lvl: 'hoch', why: 'In Kosmetik in der EU verboten (außer künstliche Nägel).', re: w(['hydroquinone', 'hydrochinon']) },
+    { k: 'Resorcin', lvl: 'hoch', why: 'In Haarfarben; steht im Verdacht, die Schilddrüse zu beeinflussen; Allergen.', re: w(['resorcinol', 'resorcin']) },
+    { k: 'Phthalate', lvl: 'hoch', why: 'Weichmacher; viele sind fortpflanzungsgefährdend bzw. hormonell wirksam.', re: B + '(?:[a-z0-9-]+ )?[a-z0-9-]*phthalate' + A },
+    { k: 'PFAS / Fluorverbindungen', lvl: 'hoch', why: 'Ewigkeitschemikalien – bauen sich praktisch nicht ab, reichern sich im Körper an.', re: w(['ptfe', 'polytetrafluoroethylene', 'teflon', '[a-z0-9-]*perfluoro[a-z0-9-]*', 'polyperfluoro[a-z0-9-]*', 'c\\d+-\\d+ fluoroalcohol[a-z ]*', 'perfluorodecalin', 'trifluoroacetyl tripeptide-2']) },
+    { k: 'Steinkohlenteer', lvl: 'hoch', why: 'Krebserregend; in Kosmetik in der EU verboten.', re: w(['coal tar', 'steinkohlenteer']) },
+
+    // ---- mittel ----
+    { k: 'Isothiazolinone (MIT/MCI)', lvl: 'mittel', why: 'Sehr häufige Auslöser von Kontaktallergien; in Produkten, die auf der Haut bleiben, verboten.', re: w(['methylisothiazolinone', 'methylchloroisothiazolinone', 'benzisothiazolinone', 'octylisothiazolinone', 'kathon cg']) },
+    { k: 'PPD (Haarfarbe)', lvl: 'mittel', why: 'Starkes Kontaktallergen in Haarfärbemitteln.', re: w(['p-phenylenediamine', 'paraphenylenediamine', 'ppd', 'toluene-2,5-diamine(?: sulfate)?']) },
+    { k: 'Zyklische Silikone D5/D6', lvl: 'mittel', why: 'Reichern sich in der Umwelt an (EU-Einstufung sehr persistent); in abwaschbaren Produkten verboten.', re: w(['cyclopentasiloxane', 'cyclohexasiloxane', 'cyclomethicone', 'decamethylcyclopentasiloxane', 'd5', 'd6']) },
+    { k: 'Octocrylen', lvl: 'mittel', why: 'UV-Filter; kann sich mit der Zeit zu Benzophenon zersetzen (möglicherweise krebserregend).', re: w(['octocrylene']) },
+    { k: 'Homosalat', lvl: 'mittel', why: 'UV-Filter, hormonell wirksam im Verdacht; seit 2025 in der EU stärker begrenzt.', re: w(['homosalate']) },
+    { k: 'Andere Benzophenone', lvl: 'mittel', why: 'UV-Filter/Lichtschutz; Allergen, teils hormonell wirksam im Verdacht.', re: w(['benzophenone(?:-\\d+)?', 'sulisobenzone']) },
+    { k: 'BHT', lvl: 'mittel', why: 'Antioxidans; hormonell wirksam im Verdacht, in der EU mengenbegrenzt.', re: w(['bht', 'butylated hydroxytoluene']) },
+    { k: 'DEA-Verbindungen', lvl: 'mittel', why: 'Können krebserregende Nitrosamine bilden.', re: w(['diethanolamine', '[a-z]+amide dea', 'dea-[a-z]+', 'dea']) },
+    { k: 'Isoeugenol / Eichenmoos', lvl: 'mittel', why: 'Besonders starke Duftstoff-Allergene.', re: w(['isoeugenol', 'evernia prunastri(?: extract)?', 'evernia furfuracea(?: extract)?', 'oakmoss', 'treemoss']) },
+    { k: 'Methyleugenol', lvl: 'mittel', why: 'Duftstoff; im Tierversuch krebserregend, nur in Spuren erlaubt.', re: w(['methyl ?eugenol']) },
+    { k: 'Borsäure / Borax', lvl: 'mittel', why: 'Fortpflanzungsgefährdend; in Kosmetik nur sehr begrenzt erlaubt.', re: w(['boric acid', 'sodium borate', 'borax', 'sodium tetraborate']) },
+
+    // ---- gering ----
+    { k: 'Methyl-/Ethylparaben', lvl: 'gering', why: 'Kurzkettige Parabene gelten in erlaubter Menge als sicher, sind aber umstritten.', re: w(['methylparaben', 'ethylparaben', 'sodium methylparaben', 'sodium ethylparaben']) },
+    { k: 'Parabene', lvl: 'gering', why: 'Konservierungsmittel; je nach Art umstritten.', re: B + '[a-z-]*paraben' + A },
+    { k: 'Mikroplastik / synth. Polymere', lvl: 'gering', why: 'Kunststoffe, die schwer abbaubar sind und in Gewässer gelangen.', re: w(['polyethylene(?! glycol)', 'polypropylene(?! glycol)', 'polystyrene', 'polyurethane(?:-\\d+)?', 'polyethylene terephthalate', 'polymethyl methacrylate', 'polymethylsilsesquioxane', 'nylon-\\d+', 'polyamide-\\d+', '[a-z0-9/-]*acrylates?(?:/[a-z0-9 -]+)? (?:co|cross)?polymer', 'polyquaternium-\\d+', 'ethylene/vinyl acetate copolymer', 'polyacrylamide', 'carbomer']) },
+    { k: 'Mineralöl / Paraffin', lvl: 'gering', why: 'Erdölprodukt; kann Rückstände aromatischer Mineralöle (MOAH) enthalten, nicht abbaubar.', re: w(['paraffinum liquidum', 'mineral oil', 'petrolatum', 'paraffin(?:um)?', 'cera microcristallina', 'microcrystalline wax', 'ozokerite', 'ceresin', 'vaseline', 'mineralöl', 'paraffinöl', 'isoparaffin', 'c\\d+-\\d+ isoparaffin']) },
+    { k: 'Aluminiumsalze', lvl: 'gering', why: 'In Antitranspirantien; gesundheitlich umstritten, das BfR sieht bei normaler Nutzung kein Risiko.', re: w(['alumin(?:i)?um chlorohydrate', 'alumin(?:i)?um sesquichlorohydrate', 'alumin(?:i)?um chloride', 'alumin(?:i)?um zirconium [a-z0-9 ]+', 'aluminum zirconium tetrachlorohydrex gly', 'alumin(?:i)?um chlorohydrex(?: [a-z]+)?']) },
+    { k: 'PEG / Ethoxylate', lvl: 'gering', why: 'Können Haut durchlässiger machen; Herstellungsreste wie 1,4-Dioxan möglich.', re: w(['peg-\\d+(?:/ppg-\\d+(?:/\\d+)?)?', 'ppg-\\d+(?:/\\d+)?', 'polyethylene glycol', '[a-z]+eth-\\d+', 'sodium laureth sulfate', 'polysorbate-? ?\\d+']) },
+    { k: 'Natriumlaurylsulfat', lvl: 'gering', why: 'Starkes Tensid, kann Haut und Schleimhäute reizen.', re: w(['sodium lauryl sulfate', 'sls', 'ammonium lauryl sulfate']) },
+    { k: 'Phenoxyethanol', lvl: 'gering', why: 'Konservierer; kann reizen, für Kleinkinder im Windelbereich umstritten.', re: w(['phenoxyethanol']) },
+    { k: 'Talkum', lvl: 'gering', why: 'Beim Einatmen (Puder) bedenklich, mögliche Asbest-Verunreinigung.', re: w(['talc', 'talcum', 'talkum']) },
+    { k: 'Titandioxid', lvl: 'gering', why: 'In Sprays/Pudern beim Einatmen möglicherweise krebserregend; in Cremes unbedenklich.', re: w(['titanium dioxide(?: \\(nano\\))?', 'ci ?77891']) },
+    { k: 'Nanopartikel', lvl: 'gering', why: 'Wirkung winziger Partikel im Körper ist noch wenig erforscht.', re: '\\(nano\\)' },
+    { k: 'Duftstoff-Allergen', lvl: 'gering', why: 'Deklarationspflichtiger Duftstoff, kann Allergien auslösen.', re: w(['limonene', 'linalool', 'citronellol', 'geraniol', 'eugenol', 'coumarin', 'citral', 'cinnamal', 'cinnamyl alcohol', 'hydroxycitronellal', 'amyl cinnamal', 'amylcinnamyl alcohol', 'hexyl cinnamal', 'benzyl alcohol', 'benzyl salicylate', 'benzyl benzoate', 'benzyl cinnamate', 'farnesol', 'alpha-isomethyl ionone', 'anise alcohol', 'anisyl alcohol', 'methyl 2-octynoate']) },
+    { k: 'Parfüm', lvl: 'gering', why: 'Sammelbegriff für Duftstoffe – die Zusammensetzung muss nicht offengelegt werden.', re: w(['parfum', 'parfüm', 'fragrance', 'perfume', 'aroma', 'duftstoffe?']) }
+  ];
+
+  ANIMAL.forEach(function (r) { r.rx = new RegExp(r.re, 'g'); });
+  HARM.forEach(function (r) { r.rx = new RegExp(r.re, 'g'); });
+
+  var LVL_RANK = { hoch: 3, mittel: 2, gering: 1 };
+
+  // Gegen Fehlalarme: pflanzliche Stoffe mit „Tier-Wort“ und Freitext-Hinweise
+  var EXCLUDE = [
+    'shea butter', 'cocoa butter', 'theobroma cacao seed butter', 'butyrospermum parkii butter', 'mango seed butter',
+    'coconut milk', 'almond milk', 'oat milk', 'rice milk', 'soy milk', 'cocos nucifera milk', 'milk thistle', 'silybum marianum',
+    'lactic acid', 'sodium lactate', 'lactobacillus', 'lactococcus', 'lactoferment', 'galactoarabinan', 'lactone', 'lactamide',
+    'synthetic beeswax', 'vegan beeswax', 'synthetic wax', 'silk tree', 'silk peptide (plant)', 'plant collagen', 'vegan collagen',
+    'phyto-collagen', 'phytocollagen', 'vegetable collagen', 'rice bran wax', 'candelilla', 'carnauba', 'egg plant', 'eggplant',
+    'phytosqualane', 'squalane', 'phytosterol', 'phytosterols', 'melaleuca', 'melia', 'melissa', 'melilot', 'melanin',
+    'ohne tierversuche', 'not tested on animals', 'paraben free', 'paraben-free', 'parabenfrei', 'ohne parabene', 'frei von parabenen',
+    'free from parabens', 'without parabens', 'silicone free', 'silikonfrei', 'ohne silikone', 'ohne mineralöl', 'mineral oil free',
+    'ohne mikroplastik', 'microplastic free', 'ohne aluminium', 'aluminium free', 'aluminum free', 'ohne parfüm', 'fragrance free',
+    'parfum free', 'parfümfrei', 'free from fragrance', 'sls free', 'sls-free', 'ohne sls'
+  ];
+
+  function mask(s, start, len) { return s.slice(0, start) + ' '.repeat(len) + s.slice(start + len); }
+
+  function prepare(text) {
+    // gleiche Länge wie das Original behalten (für die Markierung)
+    var s = text.toLowerCase();
+    if (s.length !== text.length) s = text.split('').map(function (c) { var l = c.toLowerCase(); return l.length === 1 ? l : c; }).join('');
+    s = s.replace(/[‐‑‒–—]/g, '-').replace(/[_*]/g, ' ');
+    EXCLUDE.forEach(function (ex) {
+      var i = s.indexOf(ex);
+      while (i !== -1) { s = mask(s, i, ex.length); i = s.indexOf(ex, i + ex.length); }
+    });
+    return s;
+  }
+
+  function scan(text, s, rules, taken, mk) {
+    var out = [];
+    rules.forEach(function (r) {
+      r.rx.lastIndex = 0; var m;
+      while ((m = r.rx.exec(s))) {
+        var start = m.index, str = m[0];
+        while (str.length && /[^a-z0-9(]/.test(str[0])) { start++; str = str.slice(1); }
+        str = str.replace(/\s+$/, '');
+        if (!str.length) { r.rx.lastIndex++; continue; }
+        var end = start + str.length, free = true;
+        for (var i = start; i < end; i++) if (taken[i]) { free = false; break; }
+        if (!free) continue;
+        for (i = start; i < end; i++) taken[i] = 1;
+        out.push(mk(r, text.slice(start, end), start, end));
+      }
+    });
+    return out;
+  }
+
+  /* Ergebnis: { animal:[{k,veg,vegan,term,start,end}], harm:[{k,lvl,why,term,start,end}], hasText } */
+  function analyseText(text) {
+    var res = { animal: [], harm: [], hasText: !!(text && text.trim().length > 2) };
+    if (!res.hasText) return res;
+    var s = prepare(text);
+    res.animal = scan(text, s, ANIMAL, new Array(s.length), function (r, term, a, b) { return { k: r.k, veg: r.veg, vegan: r.vegan, term: term, start: a, end: b }; });
+    res.harm = scan(text, s, HARM, new Array(s.length), function (r, term, a, b) { return { k: r.k, lvl: r.lvl, why: r.why, term: term, start: a, end: b }; });
+    return res;
+  }
+
+  function tagNames(tags) { return (tags || []).map(function (t) { return String(t).toLowerCase().split(':').pop(); }); }
+
+  // Siegel zu Tierversuchen (Open Beauty Facts labels_tags)
+  var CF_RX = /cruelty-?free|not-tested-on-animals|no-animal-testing|leaping-bunny|peta|ohne-tierversuche|tierversuchsfrei|kein-tierversuch|non-teste-sur-les-animaux|sans-test|nicht-an-tieren-getestet|hase-mit-schutzender-hand|ihtk|vegan-society|the-vegan-society|vegan-blume|naturkosmetik|natrue|bdih|cosmos|ecocert-cosmos|cosmebio|nature-progres/;
+  var CF_STRONG = /cruelty-?free|not-tested-on-animals|no-animal-testing|leaping-bunny|peta|ohne-tierversuche|tierversuchsfrei|kein-tierversuch|non-teste-sur-les-animaux|nicht-an-tieren-getestet|hase-mit-schutzender-hand|ihtk/;
+  var CF_NAMES = [
+    [/leaping-bunny/, 'Leaping Bunny'], [/peta/, 'PETA'], [/hase-mit-schutzender-hand|ihtk/, 'Hase mit schützender Hand'],
+    [/cruelty-?free/, 'Cruelty-free'], [/not-tested-on-animals|no-animal-testing|ohne-tierversuche|tierversuchsfrei|kein-tierversuch|non-teste|nicht-an-tieren/, 'Ohne Tierversuche'],
+    [/vegan-society|vegan-blume/, 'Vegan Society (schließt Tierversuche aus)'], [/natrue/, 'NATRUE-Naturkosmetik'], [/bdih|cosmos/, 'COSMOS/BDIH-Naturkosmetik'],
+    [/cosmebio/, 'Cosmébio'], [/nature-progres/, 'Nature & Progrès']
+  ];
+
+  function testing(labels) {
+    var names = tagNames(labels), found = [], strong = false;
+    names.forEach(function (n) {
+      if (!CF_RX.test(n)) return;
+      if (CF_STRONG.test(n)) strong = true;
+      for (var i = 0; i < CF_NAMES.length; i++) if (CF_NAMES[i][0].test(n)) { if (found.indexOf(CF_NAMES[i][1]) === -1) found.push(CF_NAMES[i][1]); break; }
+    });
+    // Naturkosmetik-Siegel schließen Tierversuche ebenfalls aus, sind aber weniger streng kontrolliert
+    var status = strong ? 'yes' : found.length ? 'likely' : 'unknown';
+    return { status: status, labels: found };
+  }
+
+  function uniq(a) {
+    var seen = {}, out = [];
+    a.forEach(function (x) { var k = String(x).toLowerCase().trim(); if (k && !seen[k]) { seen[k] = 1; out.push(String(x).trim()); } });
+    return out;
+  }
+
+  /* Gesamturteil für ein Kosmetikprodukt (Open-Beauty-Facts-Datensatz oder { ingredients_text }) */
+  function evaluate(p) {
+    p = p || {};
+    var text = p.ingredients_text_de || p.ingredients_text || p.ingredients_text_en || '';
+    var local = analyseText(text);
+    var labels = tagNames(p.labels_tags);
+    var notes = [];
+
+    function decide(diet) {
+      var key = diet === 'vegan' ? 'vegan' : 'veg';
+      var labelYes = diet === 'vegan'
+        ? labels.some(function (n) { return /^(vegan|the-vegan-society|vegan-society|eu-vegan|v-label-vegan|european-vegetarian-union-vegan|vegan-blume|cruelty-free-vegan|no-animal-derived-ingredients)$/.test(n); })
+        : labels.some(function (n) { return /^(vegan|vegetarian|vegetarisch|the-vegan-society|vegan-society|eu-vegan|eu-vegetarian|v-label-vegan|v-label-vegetarian|european-vegetarian-union(?:-vegan)?|vegetarian-society|vegan-blume|cruelty-free-vegan|no-animal-derived-ingredients)$/.test(n); });
+      var no = [], maybe = [];
+      local.animal.forEach(function (h) { if (h[key] === 'no') no.push(h.term); else if (h[key] === 'maybe') maybe.push(h.term); });
+      var status;
+      if (no.length) status = 'no';
+      else if (labelYes) status = 'yes';
+      else if (maybe.length) status = 'maybe';
+      else if (local.hasText) status = 'likely';
+      else status = 'unknown';
+      if (labelYes && status === 'no') notes.push('Das Produkt trägt ein ' + (diet === 'vegan' ? 'Vegan' : 'Vegetarisch') + '-Siegel, die Inhaltsstoffe enthalten aber Hinweise auf tierische Stoffe. Bitte Packung prüfen.');
+      return { status: status, label: labelYes, no: uniq(no), maybe: uniq(maybe) };
+    }
+    var vegan = decide('vegan'), veg = decide('veg');
+    if (veg.status === 'no') vegan.status = 'no';
+    if (vegan.status === 'yes' && veg.status !== 'no') veg.status = 'yes';
+    if (vegan.status === 'likely' && (veg.status === 'maybe' || veg.status === 'unknown')) veg.status = 'likely';
+
+    // Inhaltsstoffe nach Stoffgruppe zusammenfassen
+    var groups = {}, order = [];
+    local.harm.forEach(function (h) {
+      if (!groups[h.k]) { groups[h.k] = { k: h.k, lvl: h.lvl, why: h.why, terms: [] }; order.push(h.k); }
+      groups[h.k].terms.push(h.term);
+    });
+    var harm = order.map(function (k) { var g = groups[k]; g.terms = uniq(g.terms); return g; })
+      .sort(function (a, b) { return LVL_RANK[b.lvl] - LVL_RANK[a.lvl]; });
+    var count = { hoch: 0, mittel: 0, gering: 0 };
+    harm.forEach(function (g) { count[g.lvl]++; });
+    var risk = !local.hasText ? 'unknown' : count.hoch ? 'hoch' : count.mittel ? 'mittel' : count.gering ? 'gering' : 'ok';
+
+    return { kind: 'beauty', vegan: vegan, veg: veg, testing: testing(p.labels_tags), harm: harm, count: count, risk: risk, local: local, text: text, notes: uniq(notes) };
+  }
+
+  var api = { analyseText: analyseText, evaluate: evaluate, ANIMAL: ANIMAL, HARM: HARM };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VCKosmetik = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* VeganToGo – Nachkorrektur der Texterkennung (läuft lokal)
+ * Vergleicht jedes erkannte Wort mit einem Wortschatz (INCI-Namen bzw. Lebensmittel-Zutaten)
+ * und ersetzt typische Lesefehler (l/1/i, o/0, rn/m, c/e …) durch das ähnlichste bekannte Wort.
+ * Läuft im Browser und unter Node.
+ */
+(function (root) {
+  'use strict';
+
+  // Zeichen, die die Texterkennung gern verwechselt → günstige Ersetzung
+  var CONF = {};
+  [['i', 'l'], ['i', '1'], ['l', '1'], ['i', 'j'], ['l', 't'], ['i', 't'], ['l', '|'], ['i', '|'], ['i', '!'],
+   ['o', '0'], ['o', 'q'], ['o', 'c'], ['o', 'a'], ['o', 'e'], ['c', 'e'], ['a', 'e'], ['a', 'o'], ['u', 'v'], ['n', 'u'], ['n', 'h'],
+   ['c', 'd'], ['g', 'o'], ['d', 'o'], ['g', 'c'], ['m', 'w'], ['s', '5'], ['b', '8'], ['b', 'h'], ['z', '2'], ['g', '9'], ['g', 'q'], ['f', 't'], ['r', 'n'], ['m', 'n'],
+   ['ä', 'a'], ['ö', 'o'], ['ü', 'u'], ['é', 'e'], ['è', 'e'], ['y', 'v']
+  ].forEach(function (p) { CONF[p[0] + p[1]] = CONF[p[1] + p[0]] = 1; });
+  var SUB_CHEAP = 0.4, SUB = 1, INDEL = 1;
+
+  // Wortanfang für die Vorauswahl: verwechselbare Zeichen in dieselbe Gruppe
+  var CLS = { l: 'i', '1': 'i', j: 'i', '|': 'i', '!': 'i', t: 'i', '0': 'o', q: 'o', c: 'o', e: 'o', a: 'o', '5': 's', '8': 'b', h: 'b', '2': 'z', '9': 'g', v: 'u', 'ä': 'o', 'ö': 'o', 'ü': 'u', 'é': 'o', 'è': 'o', y: 'u', n: 'n', m: 'n', r: 'n', f: 'i' };
+  function cls(ch) { return CLS[ch] || ch; }
+  // erstes Zeichen aus zwei verschmolzen/zerfallen (li→u, rn→m, cl→d, vv→w): zusätzliche Gruppen durchsuchen
+  var GX = { u: ['i'], m: ['i'], d: ['o'], w: ['u'], h: ['i'], c: ['d'], l: ['b', 'u'], i: ['u', 'b'] };
+
+  function Vocab(words) {
+    this.set = Object.create(null);
+    this.rank = Object.create(null);
+    this.idx = Object.create(null);  // Gruppe des 1. Zeichens → Länge → Wörter
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (!w || this.set[w]) continue;
+      this.set[w] = 1; this.rank[w] = i;
+      if (w.length < 3) continue;
+      var c = cls(w[0]), L = w.length;
+      (this.idx[c] = this.idx[c] || {});
+      (this.idx[c][L] = this.idx[c][L] || []).push(w);
+    }
+  }
+
+  // gewichtete Editierdistanz mit Abbruch, sobald max überschritten ist; rn↔m, cl↔d, vv↔w, ii↔u als Zweier-Ersetzung
+  function dist(a, b, max) {
+    var n = a.length, m = b.length;
+    if (Math.abs(n - m) * INDEL > max + 1) return Infinity;
+    var prev2 = null, prev = new Array(m + 1), cur;
+    for (var j = 0; j <= m; j++) prev[j] = j * INDEL;
+    for (var i = 1; i <= n; i++) {
+      cur = new Array(m + 1); cur[0] = i * INDEL;
+      var rowMin = cur[0];
+      for (j = 1; j <= m; j++) {
+        var ca = a[i - 1], cb = b[j - 1];
+        var sub = ca === cb ? 0 : CONF[ca + cb] ? SUB_CHEAP : SUB;
+        var v = Math.min(prev[j - 1] + sub, prev[j] + INDEL, cur[j - 1] + INDEL);
+        // zwei Zeichen ↔ eins (rn→m, cl→d, vv→w, ii→u, li→h)
+        if (i >= 2 && pair(a[i - 2] + ca, cb)) v = Math.min(v, (prev2 ? prev2[j - 1] : (j - 1) * INDEL) + SUB_CHEAP);
+        if (j >= 2 && pair(b[j - 2] + cb, ca)) v = Math.min(v, prev[j - 2] + SUB_CHEAP);
+        cur[j] = v; if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return Infinity;
+      prev2 = prev; prev = cur;
+    }
+    return prev[m];
+  }
+  var PAIRS = { rn: 'm', cl: 'd', vv: 'w', ii: 'u', li: 'hu', nn: 'm', ri: 'n', in: 'm' };
+  function pair(two, one) { var p = PAIRS[two]; return !!p && p.indexOf(one) !== -1; }
+
+  function limit(L) { return L <= 3 ? 0.4 : L <= 4 ? 0.8 : L <= 6 ? 1.0 : L <= 9 ? 1.8 : 2.4; }
+
+  Vocab.prototype.best = function (w) {
+    var L = w.length, max = limit(L), best = null, bestD = Infinity, tie = false;
+    var groups = [cls(w[0])].concat(GX[w[0]] || []);
+    // erstes Zeichen kann selbst falsch sein (z. B. „1inalool“) → auch die Gruppe des 2. Zeichens bei Ziffern/Sonderzeichen
+    if (/[^a-zäöüßéè]/.test(w[0])) groups = Object.keys(this.idx);
+    for (var g = 0; g < groups.length; g++) {
+      var byLen = this.idx[groups[g]]; if (!byLen) continue;
+      for (var l = L - 2; l <= L + 2; l++) {
+        var list = byLen[l]; if (!list) continue;
+        for (var k = 0; k < list.length; k++) {
+          var d = dist(w, list[k], Math.min(max, bestD));
+          if (d < bestD - 1e-9) { bestD = d; best = list[k]; tie = false; }
+          else if (Math.abs(d - bestD) < 1e-9 && d <= max && list[k] !== best) {
+            // Gleichstand: häufigeres Wort nehmen, bei großem Abstand lieber gar nicht korrigieren
+            tie = true; if (this.rank[list[k]] < this.rank[best]) best = list[k];
+          }
+        }
+      }
+    }
+    if (best === null || bestD > max) return null;
+    if (tie && bestD >= 1) return null;
+    return best;
+  };
+
+  function applyCase(orig, w) {
+    // kleines l wird oft statt großem I gelesen → bei der Mehrheitsentscheidung nicht mitzählen
+    var letters = orig.replace(/[^A-Za-zÄÖÜäöüß]/g, ''), up = (letters.match(/[A-ZÄÖÜ]/g) || []).length, low = (letters.replace(/l/g, '').match(/[a-zäöüß]/g) || []).length;
+    if (up >= 2 && up > low) return w.toUpperCase();
+    if (/^[A-ZÄÖÜ0-9]/.test(orig) && /[a-zäöüß]/.test(letters)) return w[0].toUpperCase() + w.slice(1);
+    return w;
+  }
+
+  /* text korrigieren → { text, fixes: [[vorher, nachher], …], quality: Anteil bekannter Wörter (0…1) }
+     Ist der Text kaum lesbar (quality < 0,5), bleibt er unverändert – sonst würde Unsinn zu anderem Unsinn. */
+  function correct(text, vocab) {
+    var fixes = [];
+    if (!vocab || !text) return { text: text, fixes: fixes, quality: 1 };
+    var out = text.replace(/[A-Za-zÄÖÜäöüßÉéÈè0-9|!]+/g, function (tok) {
+      var w = tok.toLowerCase();
+      if (w.length < 3 || vocab.set[w]) return tok;
+      // dreistellige Wörter nur bei typischem Lesefehler (Ziffer/Zeichen darin oder gemischte Schreibung wie „OlL“)
+      if (w.length === 3 && !/[0-9|!]/.test(tok) && !(/[A-Z]/.test(tok.slice(1)) && /[a-z]/.test(tok))) return tok;
+      if (!/[a-zäöüß]{2}/.test(w) || /^\d+$/.test(w)) return tok;   // Zahlen, CI 77891 usw. nicht anfassen
+      if (/\d{2,}/.test(w)) return tok;                              // PEG40, C12 15 o. ä.
+      var b = vocab.best(w);
+      if (!b || b === w) return tok;
+      // nur die Endung anders (deutsch „Laurylsulfat“ ↔ englisch „Laurylsulfate“) → so lassen
+      if (b.indexOf(w) === 0 || w.indexOf(b) === 0) return tok;
+      var r = applyCase(tok, b);
+      fixes.push([tok, r]);
+      return r;
+    });
+    var toks = out.toLowerCase().match(/[a-zäöüß]{3,}/g) || [], known = 0;
+    toks.forEach(function (t) { if (vocab.set[t]) known++; });
+    var quality = toks.length ? known / toks.length : 1;
+    if (quality < 0.5) return { text: text, fixes: [], quality: quality };
+    return { text: out, fixes: fixes, quality: quality };
+  }
+
+  var api = { Vocab: Vocab, correct: correct, dist: dist };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VCOcrFix = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>
 (function(){
 'use strict';
@@ -560,7 +938,7 @@ var store = {
   set: function(k, v){ try { localStorage.setItem('vc.' + k, JSON.stringify(v)); } catch(e){} },
   wipe: function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('vc.') === 0) localStorage.removeItem(k); }); } catch(e){} }
 };
-var DEFAULTS = { offline:false, history:true, images:false, autostart:false, sound:false, haptic:true, zoom:1 };
+var DEFAULTS = { offline:false, history:true, images:false, autostart:false, sound:false, haptic:true, zoom:1, checkMode:'food' };
 var S = Object.assign({}, DEFAULTS, store.get('settings', {}));
 function saveSettings(){ store.set('settings', S); }
 
@@ -840,7 +1218,17 @@ $('codeOk').addEventListener('click', function(){
 
 /* ---------------- Produktabfrage ---------------- */
 var FIELDS = 'code,product_name,product_name_de,brands,quantity,ingredients_text,ingredients_text_de,ingredients_text_en,ingredients_analysis_tags,labels_tags,traces_tags,ingredients,image_front_small_url,nutriments';
+var BEAUTY_FIELDS = 'code,product_name,product_name_de,brands,quantity,ingredients_text,ingredients_text_de,ingredients_text_en,labels_tags,image_front_small_url';
+var IMG_RX = /^https:\/\/images\.open(?:food|beauty)facts\.org\//;
+function isBeauty(p){ return !!(p && p.kind === 'beauty'); }
+function evalAny(p){ return isBeauty(p) ? VCKosmetik.evaluate(p) : VCAnalyse.evaluate(p); }
+function productUrl(code, p){ return 'https://world.open' + (isBeauty(p) ? 'beauty' : 'food') + 'facts.org/product/' + encodeURIComponent(code); }
 var reqId = 0;
+function slimBeauty(p){
+  return { kind: 'beauty', code: p.code, product_name: p.product_name_de || p.product_name, brands: p.brands, quantity: p.quantity,
+    ingredients_text_de: p.ingredients_text_de, ingredients_text: p.ingredients_text, ingredients_text_en: p.ingredients_text_en,
+    labels_tags: p.labels_tags, image_front_small_url: p.image_front_small_url };
+}
 function slimProduct(p){
   // nur das Nötige behalten (für den lokalen Verlauf)
   function slimIngr(list){ return (list || []).map(function(i){ var o = { id: i.id, text: i.text, vegan: i.vegan, vegetarian: i.vegetarian }; if (i.ingredients) o.ingredients = slimIngr(i.ingredients); return o; }); }
@@ -870,19 +1258,27 @@ async function lookupAndShow(code, forceNet){
   openSheet('<div class="loading"><div class="spin"></div>Suche ' + esc(code) + ' …</div>');
   var ctrl = new AbortController(), to = setTimeout(function(){ ctrl.abort(); }, 12000);
   try {
-    var res = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + FIELDS, {
-      method: 'GET', mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctrl.signal
-    });
-    clearTimeout(to);
-    if (my !== reqId) return;
+    var opts = { method: 'GET', mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctrl.signal };
+    var res = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + FIELDS, opts);
+    if (my !== reqId) { clearTimeout(to); return; }
     var data = null; try { data = await res.json(); } catch(e){}
-    if (!data || data.status !== 1 || !data.product) {
-      if (res.status === 404 || (data && data.status === 0)) {
-        renderSheet(msgHtml('Produkt nicht gefunden', 'Der Barcode <b>' + esc(code) + '</b> ist (noch) nicht in Open Food Facts. Fotografiere die Zutatenliste – Erkennung und Prüfung laufen offline auf dem Handy.', 'unknown', true), true);
-      } else throw new Error('HTTP ' + res.status);
-      return;
-    }
-    var p = slimProduct(data.product); p.code = code;
+    var p = null;
+    if (data && data.status === 1 && data.product) p = slimProduct(data.product);
+    else if (res.status === 404 || (data && data.status === 0)) {
+      // Nicht als Lebensmittel bekannt → Kosmetik-Datenbank (Open Beauty Facts) fragen
+      var res2 = await fetch('https://world.openbeautyfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + BEAUTY_FIELDS, opts);
+      if (my !== reqId) { clearTimeout(to); return; }
+      var d2 = null; try { d2 = await res2.json(); } catch(e){}
+      if (d2 && d2.status === 1 && d2.product) p = slimBeauty(d2.product);
+      else if (!(res2.status === 404 || (d2 && d2.status === 0))) throw new Error('HTTP ' + res2.status);
+      if (!p) {
+        clearTimeout(to);
+        renderSheet(msgHtml('Produkt nicht gefunden', 'Der Barcode <b>' + esc(code) + '</b> ist (noch) weder in Open Food Facts noch in Open Beauty Facts. Fotografiere die Zutatenliste – Erkennung und Prüfung laufen offline auf dem Handy.', 'unknown', true), true);
+        return;
+      }
+    } else throw new Error('HTTP ' + res.status);
+    clearTimeout(to);
+    p.code = code;
     renderProduct(p, code, 'net');
     addHistory(code, p);
   } catch(e) {
@@ -978,18 +1374,84 @@ function analysisHtml(ev, p, source){
   if (ev.text) html += '<div class="card"><h2>Zutaten</h2><p class="ingr">' + highlight(ev.text, ev.local.hits) + '</p></div>';
   return html;
 }
+
+/* ---------------- Kosmetik ---------------- */
+var LVL = { hoch: ['s-no', 'Bedenklich'], mittel: ['s-maybe', 'Umstritten'], gering: ['s-unknown', 'Hinweis'] };
+var RISK = { hoch: ['no', 'Bedenklich'], mittel: ['maybe', 'Umstritten'], gering: ['likely', 'Hinweise'], ok: ['yes', 'Unauffällig'], unknown: ['unknown', 'Keine Daten'] };
+var TEST = { yes: ['yes', 'Ohne'], likely: ['likely', 'Wohl ohne'], unknown: ['unknown', 'Unbekannt'] };
+function cosHeadline(ev){
+  var v = ev.vegan.status, g = ev.veg.status;
+  if (v === 'yes') return ['yes', 'Vegan', 'Laut Siegel ohne tierische Inhaltsstoffe.'];
+  if (v === 'likely') return ['likely', 'Vermutlich vegan', 'Keine tierischen Inhaltsstoffe erkannt – Angaben ohne Gewähr.'];
+  if (g === 'no') return ['no', 'Nicht vegan', 'Enthält Stoffe von getöteten Tieren.'];
+  if (v === 'no') return ['no', 'Nicht vegan', 'Enthält tierische Stoffe.'];
+  if (v === 'maybe') return ['maybe', 'Unklar', 'Enthält Stoffe, die tierisch sein können.'];
+  return ['unknown', 'Keine Angaben', 'Für dieses Produkt fehlt die Liste der Inhaltsstoffe.'];
+}
+function cosHighlight(ev){
+  var marks = ev.local.animal.map(function(h){ return { a: h.start, b: h.end, cls: h.vegan === 'no' || h.veg === 'no' ? 's-no' : 's-maybe' }; })
+    .concat(ev.local.harm.map(function(h){ return { a: h.start, b: h.end, cls: LVL[h.lvl][0] }; }))
+    .sort(function(x, y){ return x.a - y.a || y.b - x.b; });
+  var out = '', pos = 0, t = ev.text;
+  marks.forEach(function(m){ if (m.a < pos) return; out += esc(t.slice(pos, m.a)) + '<mark class="' + m.cls + '">' + esc(t.slice(m.a, m.b)) + '</mark>'; pos = m.b; });
+  return out + esc(t.slice(pos));
+}
+function cosmeticHtml(ev){
+  var h = cosHeadline(ev), html = '', rk = RISK[ev.risk], ts = TEST[ev.testing.status];
+  html += '<div class="verdict s-' + h[0] + '"><div class="ic">' + ICON[h[0]] + '</div><div><h3>' + h[1] + '</h3><p>' + h[2] + '</p></div></div>';
+  html += '<div class="tiles t3">' +
+    '<div class="tile s-' + ev.vegan.status + '"><small>Vegan</small><b>' + ICON[ev.vegan.status] + WORD[ev.vegan.status] + '</b></div>' +
+    '<div class="tile s-' + ts[0] + '"><small>Tierversuche</small><b>' + ICON[ts[0]] + ts[1] + '</b></div>' +
+    '<div class="tile s-' + rk[0] + '"><small>Inhaltsstoffe</small><b>' + ICON[rk[0]] + rk[1] + '</b></div></div>';
+  ev.notes.forEach(function(n){ html += '<div class="note warn">' + esc(n) + '</div>'; });
+
+  // Tierversuche
+  html += '<div class="card"><h2>Tierversuche</h2>';
+  if (ev.testing.labels.length) {
+    html += '<p>Siegel: <b>' + esc(ev.testing.labels.join(', ')) + '</b>.</p>';
+    if (ev.testing.status === 'likely') html += '<p>Naturkosmetik- und Vegan-Siegel schließen Tierversuche für das fertige Produkt aus, prüfen das aber weniger streng als reine Tierschutz-Siegel.</p>';
+  } else {
+    html += '<p>Kein Siegel zu Tierversuchen eingetragen. In der EU sind Tierversuche für Kosmetik und der Verkauf neu an Tieren getesteter Kosmetik seit 2013 verboten. Lücken bleiben: Rohstoffe, die auch nach dem Chemikalienrecht geprüft werden müssen, und Hersteller, die in Länder mit Testpflicht liefern. Verlässlich sind Siegel wie <b>Leaping Bunny</b> oder der <b>Hase mit schützender Hand</b> – schau auf der Packung nach.</p>';
+  }
+  html += '</div>';
+
+  // tierische Stoffe
+  var noVeg = ev.veg.no, noVegan = ev.vegan.no.filter(function(x){ return noVeg.map(lc).indexOf(lc(x)) === -1; });
+  var maybe = (ev.vegan.status === 'yes' ? [] : ev.vegan.maybe).filter(function(x){ return noVeg.concat(noVegan).map(lc).indexOf(lc(x)) === -1; });
+  if (noVeg.length || noVegan.length || maybe.length) {
+    html += '<div class="card"><h2>Warum nicht vegan?</h2>';
+    if (noVeg.length) html += '<p>Von getöteten Tieren:</p><div class="chips">' + noVeg.map(chip('s-no')).join('') + '</div>';
+    if (noVegan.length) html += '<p>Tierisch:</p><div class="chips">' + noVegan.map(chip('s-no')).join('') + '</div>';
+    if (maybe.length) html += '<p>Kann tierisch sein:</p><div class="chips">' + maybe.map(chip('s-maybe')).join('') + '</div>';
+    html += '</div>';
+  }
+
+  // bedenkliche Inhaltsstoffe
+  if (ev.risk !== 'unknown') {
+    html += '<div class="card"><h2>Inhaltsstoffe im Blick</h2>';
+    if (!ev.harm.length) html += '<p>Keine bedenklichen oder umstrittenen Stoffe aus der eingebauten Liste gefunden.</p>';
+    ev.harm.forEach(function(g){
+      var l = LVL[g.lvl];
+      html += '<div class="harm ' + l[0] + '"><div class="hh"><b>' + esc(g.k) + '</b><span class="lv">' + l[1] + '</span></div><p class="tm">' + esc(g.terms.join(', ')) + '</p><p>' + esc(g.why) + '</p></div>';
+    });
+    html += '<p style="font-size:13px">Einstufung nach EU-Kosmetikverordnung und Bewertungen von ECHA, SCCS und BfR. Zugelassene Stoffe sind in den erlaubten Mengen rechtlich zulässig – „umstritten“ heißt nicht automatisch schädlich.</p></div>';
+  }
+  if (ev.text) html += '<div class="card"><h2>Inhaltsstoffe</h2><p class="ingr">' + cosHighlight(ev) + '</p></div>';
+  return html;
+}
+
 function lc(x){ return String(x).toLowerCase(); }
 function chip(cls){ return function(x){ return '<span class="chip ' + cls + '">' + esc(x) + '</span>'; }; }
 
 function renderProduct(p, code, source){
-  var ev = VCAnalyse.evaluate(p);
+  var beauty = isBeauty(p), ev = evalAny(p);
   var html = '<div class="prod">';
-  if (S.images && p.image_front_small_url && /^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url))
+  if (S.images && p.image_front_small_url && IMG_RX.test(p.image_front_small_url))
     html += '<img src="' + esc(p.image_front_small_url) + '" alt="" referrerpolicy="no-referrer">';
   html += '<div class="nm"><h2>' + esc(p.product_name || 'Unbekanntes Produkt') + '</h2><span>' + esc([p.brands, p.quantity].filter(Boolean).join(' · ')) + (p.brands || p.quantity ? ' · ' : '') + esc(code) + '</span></div></div>';
-  html += analysisHtml(ev, p, source);
-  html += '<p class="src">' + (source === 'cache' ? 'Aus deinem Verlauf (ohne Internet) · <a href="#" id="bRefresh">aktualisieren</a>' : 'Daten: Open Food Facts (ohne Gewähr)') +
-    ' · <a href="https://world.openfoodfacts.org/product/' + encodeURIComponent(code) + '" target="_blank" rel="noopener noreferrer">Eintrag ansehen/ergänzen</a></p>';
+  html += beauty ? '<span class="kind">Kosmetik</span>' + cosmeticHtml(ev) : analysisHtml(ev, p, source);
+  html += '<p class="src">' + (source === 'cache' ? 'Aus deinem Verlauf (ohne Internet) · <a href="#" id="bRefresh">aktualisieren</a>' : 'Daten: Open ' + (beauty ? 'Beauty' : 'Food') + ' Facts (ohne Gewähr)') +
+    ' · <a href="' + productUrl(code, p) + '" target="_blank" rel="noopener noreferrer">Eintrag ansehen/ergänzen</a></p>';
   renderSheet(html, true);
   var r = $('bRefresh');
   if (r) r.onclick = function(e){ e.preventDefault(); if (S.offline) { toast('Offline-Modus ist an'); return; } lookupAndShow(code, true); };
@@ -1029,10 +1491,22 @@ $('bCheck').addEventListener('click', function(){
   var t = $('ingrIn').value.trim();
   if (t.length < 3) { $('checkOut').innerHTML = '<div class="note">Bitte zuerst die Zutaten eingeben.</div>'; return; }
   $('ingrIn').blur();
-  var ev = VCAnalyse.evaluate({ ingredients_text: t });
-  $('checkOut').innerHTML = analysisHtml(ev, null) + '<p class="src">Geprüft auf deinem Handy – nichts wurde gesendet.</p>';
+  var html = S.checkMode === 'beauty' ? cosmeticHtml(VCKosmetik.evaluate({ ingredients_text: t })) : analysisHtml(VCAnalyse.evaluate({ ingredients_text: t }), null);
+  $('checkOut').innerHTML = html + '<p class="src">Geprüft auf deinem Handy – nichts wurde gesendet.</p>';
   $('checkOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+function setCheckMode(m){
+  S.checkMode = m === 'beauty' ? 'beauty' : 'food'; saveSettings();
+  var b = S.checkMode === 'beauty';
+  $('checkMode').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.m === S.checkMode)); });
+  $('checkSub').textContent = b ? 'Inhaltsstoffe (INCI) von Creme, Shampoo, Make-up & Co. fotografieren oder abtippen – die App prüft auf tierische Stoffe und bedenkliche Inhaltsstoffe, komplett auf deinem Handy.'
+    : 'Produkt nicht gefunden? Zutatenliste fotografieren oder abtippen – Texterkennung und Prüfung laufen komplett auf deinem Handy.';
+  $('bOcrT').textContent = b ? 'Inhaltsstoffe fotografieren' : 'Zutatenliste fotografieren';
+  $('ingrIn').placeholder = b ? '…oder hier eintippen bzw. einfügen, z. B. „Aqua, Glycerin, Cera Alba, Parfum …“' : '…oder hier eintippen bzw. einfügen. Tipp: Ins Feld tippen und „Text scannen“ wählen.';
+  $('checkOut').innerHTML = '';
+}
+$('checkMode').addEventListener('click', function(e){ var b = e.target.closest('button[data-m]'); if (b) setCheckMode(b.dataset.m); });
+setCheckMode(S.checkMode);
 $('bClear').addEventListener('click', function(){ $('ingrIn').value = ''; $('checkOut').innerHTML = ''; $('ingrIn').focus(); });
 
 /* ---------------- Texterkennung (Tesseract, lokal) ---------------- */
@@ -1045,12 +1519,12 @@ function getOcr(){
   if (ocrLoading) return ocrLoading;
   var base = new URL('ocr/', location.href).href;
   ocrLoading = (window.Tesseract ? Promise.resolve() : loadScript(base + 'tesseract.min.js')).then(function(){
-    return Tesseract.createWorker('deu', 1, {
+    return Tesseract.createWorker(['deu', 'eng'], 1, {
       workerPath: base + 'worker.min.js', corePath: base, langPath: base,
       workerBlobURL: false, cacheMethod: 'none', gzip: true,
       logger: function(m){
         if (m.status === 'recognizing text') ocrStatus('Text wird erkannt … ' + Math.round(m.progress * 100) + ' %');
-        else if (/loading/.test(m.status)) ocrStatus('Texterkennung wird geladen … (beim ersten Mal ca. 5 MB)');
+        else if (/loading/.test(m.status)) ocrStatus('Texterkennung wird geladen … (beim ersten Mal ca. 8 MB)');
       }
     });
   }).then(function(w){ ocrWorker = w; ocrLoading = null; return w; }, function(e){ ocrLoading = null; throw e; });
@@ -1076,28 +1550,46 @@ $('ocrIn').addEventListener('change', async function(){
     cv.width = cv.height = 0;
     var t = cleanOcr(r.data.text || '');
     if (t.length < 5) { ocrStatus('Kein Text erkannt. Bitte näher ran, gerade halten und auf gutes Licht achten.', true); return; }
-    $('ingrIn').value = t;
-    ocrStatus('Erkannter Text steht unten – bei Lesefehlern kurz korrigieren. Das Ergebnis siehst du darunter.');
+    var fx = await fixOcr(t);
+    $('ingrIn').value = fx.text;
+    var ex = fx.fixes.slice(0, 3).map(function(f){ return f[0] + ' → ' + f[1]; }).join(', ');
+    if (fx.quality < 0.5) ocrStatus('Der Text war schwer lesbar – bitte prüfen oder neu fotografieren: näher ran, scharf stellen, gutes Licht, Spiegelungen vermeiden.', true);
+    else ocrStatus('Erkannter Text steht unten' + (fx.fixes.length ? ' – ' + fx.fixes.length + ' Lesefehler automatisch korrigiert (z. B. ' + ex + ')' : '') + '. Bitte kurz prüfen. Das Ergebnis siehst du darunter.');
     $('bCheck').click();
   } catch(e) {
     URL.revokeObjectURL(url);
     ocrStatus('Texterkennung fehlgeschlagen' + (navigator.onLine ? '' : ' – beim ersten Mal wird eine Internetverbindung gebraucht') + '. Du kannst die Zutaten auch eintippen.', true);
   } finally { $('bOcr').disabled = false; }
 });
+/* Nachkorrektur mit eingebautem Wortschatz: INCI-Namen (EU CosIng) + Zutaten-Datenbank (deutsch/englisch) */
+var ocrVocab = null;
+async function fixOcr(t){
+  try {
+    if (!ocrVocab) {
+      if (!window.VCInci) await loadScript('inci-data.js');
+      var words = window.VCInci.split(' ');
+      Object.keys(window.VCTax || {}).forEach(function(k){ k.split(/[^a-zäöüß]+/).forEach(function(x){ if (x.length >= 3) words.push(x); }); });
+      ocrVocab = new VCOcrFix.Vocab(words);
+    }
+    return VCOcrFix.correct(t, ocrVocab);
+  } catch(e) { return { text: t, fixes: [], quality: 1 }; }   // Wörterbuch nicht ladbar (offline beim ersten Mal) → unkorrigiert
+}
 function cleanOcr(t){
   t = t.replace(/-\s*\n\s*/g, '').replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
-  var i = t.search(/zutaten|ingredients|ingrédients/i);
+  var i = t.search(/zutaten|inhaltsstoffe|ingredients|ingrédients|inci/i);
   if (i > 0) t = t.slice(i);
-  return t.replace(/^(zutaten|ingredients)\s*[:;.]?\s*/i, '');
+  return t.replace(/^(zutaten|inhaltsstoffe|ingredients|ingrédients|inci)\s*[:;.]?\s*/i, '');
 }
 
 /* ---------------- Verlauf ---------------- */
 function getHistory(){ return store.get('history', []); }
 function addHistory(code, p, fetched){
   if (!S.history) return;
-  var ev = VCAnalyse.evaluate(p);
+  var ev = evalAny(p);
   var list = getHistory().filter(function(h){ return h.code !== code; });
-  list.unshift({ code: code, name: p.product_name || 'Unbekanntes Produkt', brand: p.brands || '', v: ev.vegan.status, g: ev.veg.status, t: Date.now(), f: fetched || Date.now(), p: p });
+  var e = { code: code, name: p.product_name || 'Unbekanntes Produkt', brand: p.brands || '', v: ev.vegan.status, g: ev.veg.status, t: Date.now(), f: fetched || Date.now(), p: p };
+  if (ev.kind === 'beauty') { e.k = 1; e.r = ev.risk; }
+  list.unshift(e);
   saveHistory(list.slice(0, 200));
 }
 function saveHistory(list){
@@ -1109,10 +1601,10 @@ function saveHistory(list){
 }
 // Nach einem Update der Zutaten-Datenbank die Bewertungen im Verlauf neu berechnen
 (function(){
-  var ver = (window.VCTaxDate || '') + '|1.3';
+  var ver = (window.VCTaxDate || '') + '|1.6';
   if (store.get('evalVer', '') === ver) return;
   var list = getHistory();
-  list.forEach(function(h){ if (h.p) { var ev = VCAnalyse.evaluate(h.p); h.v = ev.vegan.status; h.g = ev.veg.status; } });
+  list.forEach(function(h){ if (h.p) { var ev = evalAny(h.p); h.v = ev.vegan.status; h.g = ev.veg.status; if (ev.kind === 'beauty') { h.k = 1; h.r = ev.risk; } } });
   if (list.length) saveHistory(list);
   store.set('evalVer', ver);
 })();
@@ -1131,6 +1623,7 @@ function matchFilter(h){
   if (histFilter === 'veg') return g === 'yes' || g === 'likely';
   if (histFilter === 'meat') return g === 'no';
   if (histFilter === 'unk') return g !== 'no' && (v === 'maybe' || v === 'unknown');
+  if (histFilter === 'cos') return !!h.k;
   return true;
 }
 function renderHistory(){
@@ -1148,9 +1641,11 @@ function renderHistory(){
       var hay = fold([h.name, h.brand, h.code, p.ingredients_text_de, p.ingredients_text, p.ingredients_text_en].join(' '));
       if (!words.every(function(w){ return hay.indexOf(w) !== -1; })) return;
     }
-    var head = headline({ vegan: { status: h.v }, veg: { status: h.g } });
+    var st = { vegan: { status: h.v }, veg: { status: h.g } };
+    var head = h.k ? cosHeadline(st) : headline(st);
+    var sub = h.k ? 'Kosmetik · ' + head[1] + (h.r === 'hoch' || h.r === 'mittel' ? ' · ' + RISK[h.r][1].toLowerCase() : '') : head[1];
     var d = new Date(h.t);
-    rows.push('<li data-i="' + i + '" role="button"><span class="dot s-' + head[0] + '"></span><span class="nm"><b>' + hlQ(h.name, words[0]) + '</b><span>' + esc(head[1]) + ' · ' + (h.brand ? hlQ(h.brand, words[0]) + ' · ' : '') + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '</span></span>' +
+    rows.push('<li data-i="' + i + '" role="button"><span class="dot s-' + head[0] + '"></span><span class="nm"><b>' + hlQ(h.name, words[0]) + '</b><span>' + esc(sub) + ' · ' + (h.brand ? hlQ(h.brand, words[0]) + ' · ' : '') + d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '</span></span>' +
       '<svg viewBox="0 0 24 24" style="color:var(--muted);width:18px;height:18px"><path d="m9 18 6-6-6-6"/></svg></li>');
   });
   ul.innerHTML = rows.length ? rows.join('') : '<li class="empty" style="display:block;border:0;background:none">Keine Treffer.</li>';
@@ -1180,7 +1675,7 @@ document.querySelectorAll('[data-set]').forEach(function(inp){
 $('bWipe').addEventListener('click', function(){
   store.wipe(); S = Object.assign({}, DEFAULTS);
   document.querySelectorAll('[data-set]').forEach(function(inp){ inp.checked = !!S[inp.dataset.set]; });
-  updatePill(); toast('Alle App-Daten wurden gelöscht');
+  updatePill(); setCheckMode(S.checkMode); toast('Alle App-Daten wurden gelöscht');
 });
 
 /* ---------------- Start ---------------- */
