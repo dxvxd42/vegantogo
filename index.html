@@ -412,7 +412,39 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
   ];
   RULES.forEach(function (r) { r.rx = new RegExp(r.re, 'g'); });
 
-  var TRACE_RX = /((kann|können)\s+(auch\s+)?(geringe\s+)?(spuren|anteile)|spuren\s+von|may contain|traces of|hergestellt in einem betrieb|in einem betrieb[^.]*verarbeitet|produziert in einem betrieb)[^.]*\.?/g;
+  /* Spurenhinweise ausblenden – aber NUR den Hinweis selbst: Zutaten, die danach (oder ohne Punkt dahinter) stehen,
+     müssen geprüft werden, sonst gilt ein Produkt fälschlich als vegan. Ende des Hinweises ist
+     1. das abschließende Verb („kann Spuren von … enthalten“, „in einem Betrieb …, der … verarbeitet“), sonst
+     2. das letzte Allergen einer direkt folgenden Aufzählung („Spuren von Nüssen, Milch, Ei“). */
+  var TRACE_HEAD = /(?:kann|können)\s+(?:auch\s+)?(?:geringe\s+)?(?:spuren|anteile)|spuren\s+von|may\s+contain|traces\s+of|(?:hergestellt|produziert)\s+in\s+einem\s+betrieb|in\s+einem\s+betrieb/g;
+  var TRACE_VERB = /^(?:(?!zutaten|ingredients|inhaltsstoffe)[^.]){0,300}?(?:enthalten|(?:verarbeite[nt]|verwende[nt]|verpack(?:en|t)|hergestellt)(?:\s+(?:wird|werden))?)(?![a-zäöüß])/;
+  var TRACE_LIST = new RegExp('^[\\s,;:()/&+-]*(?:' + [
+    // Bindewörter und Beiwörter
+    'und', 'oder', 'sowie', 'auch', 'von', 'an', 'anderen?', 'weiteren?', 'sonstigen?', 'geringe', 'spuren', 'enthalten', 'möglich', 'sind', 'nicht', 'ausgeschlossen',
+    'and', 'or', 'other', 'of', 'traces', 'tree', 'glutenhaltige[mnrs]?',
+    // kennzeichnungspflichtige Allergene (nur das bloße Wort – „Vollmilchpulver“ oder „Eigelb“ ist eine Zutat)
+    'gluten', 'getreide', 'weizen', 'roggen', 'gerste', 'hafer', 'dinkel', 'wheat', 'cereals',
+    'krebstieren?', 'krustentieren?', 'schalentieren?', 'weichtieren?', 'crustaceans?', 'molluscs?', 'shellfish',
+    'ei', 'eiern?', 'eggs?', 'fisch(?:en)?', 'fish', 'milch(?:eiweiß|bestandteilen?|erzeugnissen?|produkten?)?', 'milk', 'laktose', 'lactose',
+    'soja(?:bohnen?)?', 'soya?', 'soybeans?', 'sellerie', 'celery', 'senf', 'mustard', 'sesam(?:samen)?', 'sesame', 'lupinen?', 'lupin', 'sulfiten?', 'schwefeldioxid',
+    '(?:erd|hasel|wal|schalen|pekan|para|macadamia|cashew)?-?n[uü]ss(?:en?)?', '(?:erd|hasel|wal|schalen|pekan|para|macadamia|cashew)?-?nuß', '(?:pea|hazel|wal)?nuts?', 'schalenfrüchten?', 'mandeln?', 'almonds?', 'cashews?', 'cashewkernen?', 'pistazien?'
+  ].join('|') + ')(?![a-zäöüß])');
+  // Länge des Spurenhinweises ab Position 0 von rest; headLen = Länge des erkannten Anfangs
+  function traceLength(rest, headLen) {
+    var tail = rest.slice(headLen), n = 0, m = TRACE_VERB.exec(tail);
+    // „Kann Spuren enthalten von Milch, Ei“: Verb direkt am Anfang → die Aufzählung kommt erst danach
+    if (m) n = m[0].length;
+    // „… hergestellt, in dem auch Milch verarbeitet wird“: der Nebensatz gehört noch zum Hinweis
+    if (m && /^\s*,?\s*(?:in\s+(?:dem|welchem)|der|welcher|wo)\s/.test(tail.slice(n))) {
+      var m2 = TRACE_VERB.exec(tail.slice(n));
+      if (m2) n += m2[0].length;
+    }
+    if (!m || /^\s*(?:enthalten|hergestellt|verarbeitet)$/.test(m[0])) {
+      while ((m = TRACE_LIST.exec(tail.slice(n)))) n += m[0].length;
+    }
+    if (tail[n] === '.') n++;
+    return headLen + n;
+  }
 
   var TC = { n: 'no', m: 'maybe', y: null, '-': null, s: null };
   var CLASS_RX = /^(?:emulgatoren?|emulsifiers?|säuerungsmittel|säureregulatoren?|verdickungsmittel|geliermittel|stabilisatoren?|farbstoffe?|konservierungsstoffe?|antioxidationsmittel|backtriebmittel|feuchthaltemittel|überzugsmittel|geschmacksverstärker|süßungsmittel|süssungsmittel|trennmittel|festigungsmittel|mehlbehandlungsmittel|komplexbildner|füllstoffe?|zusatzstoffe?|bio-?|organic|aus)\s+/;
@@ -438,8 +470,12 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
     var s = text.toLowerCase().replace(/[_*]/g, ' ');
     if (s.length !== text.length) s = text.replace(/[_*]/g, ' ').toLowerCase(); // Sicherheitsnetz
     var m;
-    TRACE_RX.lastIndex = 0;
-    while ((m = TRACE_RX.exec(s))) { res.traces.push(text.substr(m.index, m[0].length).trim()); s = mask(s, m.index, m[0].length); }
+    TRACE_HEAD.lastIndex = 0;
+    while ((m = TRACE_HEAD.exec(s))) {
+      var tl = traceLength(s.slice(m.index), m[0].length);
+      res.traces.push(text.substr(m.index, tl).trim()); s = mask(s, m.index, tl);
+      TRACE_HEAD.lastIndex = m.index + tl;
+    }
 
     // 1) Ganze Zutaten mit der Open-Food-Facts-Taxonomie abgleichen (eingebettet, offline)
     var TAX = root.VCTax;
@@ -1601,7 +1637,7 @@ function saveHistory(list){
 }
 // Nach einem Update der Zutaten-Datenbank die Bewertungen im Verlauf neu berechnen
 (function(){
-  var ver = (window.VCTaxDate || '') + '|1.6';
+  var ver = (window.VCTaxDate || '') + '|1.6b';   // hochzählen, wenn sich die Auswertung ändert
   if (store.get('evalVer', '') === ver) return;
   var list = getHistory();
   list.forEach(function(h){ if (h.p) { var ev = evalAny(h.p); h.v = ev.vegan.status; h.g = ev.veg.status; if (ev.kind === 'beauty') { h.k = 1; h.r = ev.risk; } } });
