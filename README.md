@@ -17,7 +17,7 @@ Barcode-Scanner fürs Handy: Lebensmittel scannen und sofort sehen, ob sie **veg
 
 - kein Konto, keine Werbung, kein Tracking, keine Inhalte von Dritten
 - Kamerabilder und Fotos werden nur auf dem Gerät ausgewertet und nie hochgeladen
-- nur die Barcode-Nummer wird an [Open Food Facts](https://world.openfoodfacts.org) gesendet, ohne Cookies und ohne Kennung
+- nur die Barcode-Nummer wird an [Open Food Facts](https://world.openfoodfacts.org) bzw. deren Schwester-Datenbanken Open Beauty Facts und Open Products Facts gesendet, ohne Cookies und ohne Kennung
 - Offline-Modus: Die App sendet dann gar nichts
 
 ## Inhalt dieses Repos
