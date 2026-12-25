@@ -84,10 +84,22 @@ nav.tabs svg{width:26px;height:26px}
 .bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-width:230px;padding:18px 28px;border-radius:20px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:20px;box-shadow:0 10px 30px rgba(23,128,61,.35)}
 .bigbtn svg{width:28px;height:28px}
 .idle p{margin:0;max-width:320px;color:#c9d3cd;font-size:15px}
+.seg{display:flex;padding:4px;border-radius:99px;background:rgba(30,30,30,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.seg button{padding:10px 18px;border-radius:99px;color:#fff;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#0b0d0c}
+.idle .seg{background:rgba(255,255,255,.12)}
+.cam-mode{position:absolute;left:0;right:0;bottom:90px;display:flex;justify-content:center}
 .idle .alt{display:flex;gap:10px;margin-top:4px}
 .ghost{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:15px}
 .ghost svg{width:20px;height:20px}
 .err{color:#ffb4b4!important}
+@media (max-height:590px){.hint{display:none}}
+@media (max-height:420px){   /* Querformat */
+  .idle{gap:10px;padding:12px}
+  .idle p:not(.err){display:none}
+  .cam-mode{justify-content:flex-start;padding-left:16px;bottom:18px;right:auto}
+  .cam-mode .seg{flex-direction:column;border-radius:26px}
+}
 
 /* ---------- Karten & Formulare ---------- */
 .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
@@ -236,6 +248,7 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
         <div class="wordmark" role="img" aria-label="VeganToGo"><span class="a">Vegan</span><span class="b">ToGo</span><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1fae55"/><stop offset="1" stop-color="#c9f7b0"/></linearGradient></defs><path fill="url(#lg)" d="M21 2C11 2 4 6.5 4 14c0 2.4.8 4.6 2.1 6.3C7.6 14.6 11.4 10.6 16 8.4c-3.8 2.8-6.7 6.6-7.9 11.9 1.2.5 2.5.7 3.9.7C19 21 22 13 21 2z"/></svg></div>
         <span class="pill" id="netPill"></span>
       </div>
+      <div class="cam-mode"><div class="seg" data-mode role="group" aria-label="Art des Produkts"><button data-m="food" aria-pressed="true">Lebensmittel</button><button data-m="beauty" aria-pressed="false">Kosmetik</button></div></div>
       <div class="cam-tools">
         <button class="round" id="bTorch" hidden aria-label="Licht"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
         <button class="round" id="bZoom" hidden aria-label="Zoom">1×</button>
@@ -245,6 +258,7 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
       </div>
       <div class="idle" id="idle">
         <button class="bigbtn" id="bStart"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg>Scannen</button>
+        <div class="seg" data-mode role="group" aria-label="Art des Produkts"><button data-m="food" aria-pressed="true">Lebensmittel</button><button data-m="beauty" aria-pressed="false">Kosmetik</button></div>
         <p id="idleMsg">Das Kamerabild wird nur auf deinem Handy ausgewertet und nie hochgeladen oder gespeichert.</p>
         <div class="alt">
           <button class="ghost" id="bPhoto"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Foto</button>
@@ -258,7 +272,7 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
   <section id="v-check" class="view" aria-label="Zutaten prüfen">
     <div class="page">
       <h1>Zutaten prüfen</h1>
-      <div class="fchips cmode" id="checkMode" role="group" aria-label="Art des Produkts"><button data-m="food" aria-pressed="true">Lebensmittel</button><button data-m="beauty" aria-pressed="false">Kosmetik</button></div>
+      <div class="fchips cmode" id="checkMode" data-mode role="group" aria-label="Art des Produkts"><button data-m="food" aria-pressed="true">Lebensmittel</button><button data-m="beauty" aria-pressed="false">Kosmetik</button></div>
       <p class="sub" id="checkSub">Produkt nicht gefunden? Zutatenliste fotografieren oder abtippen – Texterkennung und Prüfung laufen komplett auf deinem Handy.</p>
       <button class="btn" id="bOcr"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span id="bOcrT">Zutatenliste fotografieren</span></button>
       <div id="ocrStatus" class="note mt" hidden></div>
@@ -300,7 +314,7 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
         <summary><span class="dic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="t"><b>Datenschutz</b><span>Kein Konto, keine Werbung, kein Tracking</span></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></summary>
         <ul class="privacy">
           <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Kamera:</b> Das Bild wird nur im Arbeitsspeicher nach Barcodes durchsucht – nichts wird gespeichert oder gesendet. Die Kamera geht nach 90 Sekunden ohne Treffer und beim Verlassen der App automatisch aus.</span></li>
-          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Produktabfrage:</b> Nur die Barcode-Nummer geht an die gemeinnützige Datenbank <b>Open Food Facts</b>. Steht das Produkt dort nicht, geht dieselbe Nummer an eine ihrer Schwester-Datenbanken: <b>Open Beauty Facts</b> (Kosmetik) oder <b>Open Products Facts</b> (Haushalt und anderes). Ohne Cookies, ohne Referrer, ohne Kennung. Wie bei jeder Internetverbindung sieht der Server dabei deine IP-Adresse.</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Produktabfrage:</b> Nur die Barcode-Nummer geht an die gemeinnützige Datenbank <b>Open Food Facts</b>, bei der Auswahl „Kosmetik“ zuerst an <b>Open Beauty Facts</b>. Steht das Produkt dort nicht, geht dieselbe Nummer an eine der Schwester-Datenbanken, auch <b>Open Products Facts</b> (Haushalt und anderes). Ohne Cookies, ohne Referrer, ohne Kennung. Wie bei jeder Internetverbindung sieht der Server dabei deine IP-Adresse.</span></li>
           <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Bewertung:</b> Ob etwas vegan oder vegetarisch ist, berechnet die App selbst auf deinem Handy – mit einer eingebauten Zutaten-Datenbank (aus Open Food Facts, rund 4.800 Einträge, wird täglich automatisch aktualisiert<span id="taxDate"></span>) und eigenen Regeln. Kosmetik prüft sie mit einer eingebauten Liste tierischer und bedenklicher Inhaltsstoffe.</span></li>
           <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Zutaten-Fotos:</b> Die Texterkennung läuft auf deinem Handy. Das Foto verlässt das Gerät nie und wird nicht gespeichert. Beim ersten Mal lädt die App dafür einmalig ca. 8 MB (Deutsch und Englisch) von ihrer eigenen Adresse. Lesefehler werden danach mit einem eingebauten Wörterbuch (EU-Inhaltsstoffliste CosIng und Zutaten-Datenbank) automatisch korrigiert.</span></li>
           <li><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Keine Fremd-Inhalte:</b> Keine Schriftarten, Skripte oder Statistik-Dienste von Dritten. Eine Sicherheitsrichtlinie (CSP) erlaubt technisch nur Verbindungen zur App-Adresse selbst und zu Open Food Facts, Open Beauty Facts und Open Products Facts.</span></li>
@@ -312,7 +326,7 @@ input.code{font-size:26px;letter-spacing:.08em;text-align:center;font-variant-nu
         <p>Die Daten stammen aus einer freien Community-Datenbank und können unvollständig oder veraltet sein. Bei Allergien oder strenger Ernährung im Zweifel immer die Zutatenliste auf der Packung prüfen. Die Kosmetik-Bewertung ersetzt keine ärztliche Beratung.</p>
       </div>
       <button class="btn danger" id="bWipe">Alle App-Daten löschen</button>
-      <p class="src">VeganToGo 1.7 · Barcode: ZXing (Apache-2.0) · Texterkennung: Tesseract.js (Apache-2.0) · Daten & Zutaten-Datenbank: Open Food Facts, Kosmetik: Open Beauty Facts, Haushalt u. a.: Open Products Facts (ODbL)</p>
+      <p class="src">VeganToGo 1.8 · Barcode: ZXing (Apache-2.0) · Texterkennung: Tesseract.js (Apache-2.0) · Daten & Zutaten-Datenbank: Open Food Facts, Kosmetik: Open Beauty Facts, Haushalt u. a.: Open Products Facts (ODbL)</p>
     </div>
   </section>
 </main>
@@ -1359,7 +1373,6 @@ $('codeOk').addEventListener('click', function(){
 
 /* ---------------- Produktabfrage ---------------- */
 var FIELDS = 'code,product_name,product_name_de,brands,quantity,ingredients_text,ingredients_text_de,ingredients_text_en,ingredients_analysis_tags,labels_tags,traces_tags,ingredients,image_front_small_url,nutriments';
-var BEAUTY_FIELDS = 'code,product_name,product_name_de,brands,quantity,ingredients_text,ingredients_text_de,ingredients_text_en,labels_tags,image_front_small_url';
 var IMG_RX = /^https:\/\/images\.open(?:food|beauty|products)facts\.org\//;
 function isBeauty(p){ return !!(p && p.kind === 'beauty'); }
 function evalAny(p){ return isBeauty(p) ? VCKosmetik.evaluate(p) : VCAnalyse.evaluate(p); }
@@ -1416,8 +1429,11 @@ async function lookupAndShow(code, forceNet){
   var ctrl = new AbortController(), to = setTimeout(function(){ ctrl.abort(); }, 12000);
   try {
     var opts = { method: 'GET', mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: ctrl.signal };
-    var api = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + FIELDS, res;
-    // product_type=all: Open Food Facts leitet selbst zur passenden Schwester-Datenbank weiter (eine Abfrage für alle).
+    // Die Auswahl Lebensmittel/Kosmetik bestimmt nur, welche Datenbank zuerst gefragt wird. Bewertet wird nach dem
+    // gefundenen Eintrag – eine vergessene Umschaltung führt so nicht zu einem falschen Urteil.
+    var beautyFirst = S.checkMode === 'beauty', path = 'facts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + FIELDS;
+    var api = 'https://world.open' + (beautyFirst ? 'beauty' : 'food') + path, other = 'https://world.open' + (beautyFirst ? 'food' : 'beauty') + path, res;
+    // product_type=all: Die Datenbank leitet selbst zur passenden Schwester-Datenbank weiter (eine Abfrage für alle).
     // Klappt das nicht (z. B. Weiterleitung zu Tierfutter, von der CSP gesperrt), einzeln fragen.
     try { res = await fetch(api + ',product_type&product_type=all', opts); if (res.status !== 200 && res.status !== 404) res = null; }
     catch(e) { if (ctrl.signal.aborted) throw e; }
@@ -1426,17 +1442,17 @@ async function lookupAndShow(code, forceNet){
     if (my !== reqId) { clearTimeout(to); return; }
     var data = null; try { data = await res.json(); } catch(e){}
     var p = null;
-    if (data && data.status === 1 && data.product) p = slimByType(data.product, res.url || '');
+    if (data && data.status === 1 && data.product) p = slimByType(data.product, res.url || api);
     else if (res.status === 404 || (data && data.status === 0)) {
-      // Nicht als Lebensmittel bekannt → Kosmetik-Datenbank (Open Beauty Facts) fragen
-      var res2 = await fetch('https://world.openbeautyfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + BEAUTY_FIELDS, opts);
+      // Dort nicht bekannt → die andere Datenbank fragen
+      var res2 = await fetch(other, opts);
       if (my !== reqId) { clearTimeout(to); return; }
       var d2 = null; try { d2 = await res2.json(); } catch(e){}
-      if (d2 && d2.status === 1 && d2.product) p = slimBeauty(d2.product);
+      if (d2 && d2.status === 1 && d2.product) p = slimByType(d2.product, res2.url || other);
       else if (!(res2.status === 404 || (d2 && d2.status === 0))) throw new Error('HTTP ' + res2.status);
       if (!p) {
         clearTimeout(to);
-        renderSheet(msgHtml('Produkt nicht gefunden', 'Der Barcode <b>' + esc(code) + '</b> steht (noch) in keiner der freien Datenbanken (Open Food, Beauty und Products Facts). Fotografiere die Zutatenliste – Erkennung und Prüfung laufen offline auf dem Handy.', 'unknown', true), true);
+        renderSheet(msgHtml('Produkt nicht gefunden', 'Der Barcode <b>' + esc(code) + '</b> steht (noch) in keiner der freien Datenbanken (Open Food, Beauty und Products Facts). Fotografiere die ' + (beautyFirst ? 'Inhaltsstoffe' : 'Zutatenliste') + ' – Erkennung und Prüfung laufen offline auf dem Handy.', 'unknown', true), true);
         return;
       }
     } else throw new Error('HTTP ' + res.status);
@@ -1623,7 +1639,7 @@ function renderProduct(p, code, source){
 
 function msgHtml(title, text, status, withCheck){
   return '<div class="verdict s-' + status + '" style="margin-top:6px"><div class="ic">' + ICON[status] + '</div><div><h3 style="font-size:22px">' + esc(title) + '</h3></div></div>' +
-    '<div class="note">' + text + '</div>' + (withCheck ? '<button class="btn mt" id="bGoOcr">Zutatenliste fotografieren</button><button class="btn sec mt" id="bGoCheck">Zutaten eintippen</button>' : '');
+    '<div class="note">' + text + '</div>' + (withCheck ? '<button class="btn mt" id="bGoOcr">' + (S.checkMode === 'beauty' ? 'Inhaltsstoffe' : 'Zutatenliste') + ' fotografieren</button><button class="btn sec mt" id="bGoCheck">Zutaten eintippen</button>' : '');
 }
 
 /* ---------------- Ergebnis-Blatt ---------------- */
@@ -1662,14 +1678,15 @@ $('bCheck').addEventListener('click', function(){
 function setCheckMode(m){
   S.checkMode = m === 'beauty' ? 'beauty' : 'food'; saveSettings();
   var b = S.checkMode === 'beauty';
-  $('checkMode').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.m === S.checkMode)); });
+  document.querySelectorAll('[data-mode] button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.m === S.checkMode)); });
   $('checkSub').textContent = b ? 'Inhaltsstoffe (INCI) von Creme, Shampoo, Make-up & Co. fotografieren oder abtippen – die App prüft auf tierische Stoffe und bedenkliche Inhaltsstoffe, komplett auf deinem Handy.'
     : 'Produkt nicht gefunden? Zutatenliste fotografieren oder abtippen – Texterkennung und Prüfung laufen komplett auf deinem Handy.';
   $('bOcrT').textContent = b ? 'Inhaltsstoffe fotografieren' : 'Zutatenliste fotografieren';
   $('ingrIn').placeholder = b ? '…oder hier eintippen bzw. einfügen, z. B. „Aqua, Glycerin, Cera Alba, Parfum …“' : '…oder hier eintippen bzw. einfügen. Tipp: Ins Feld tippen und „Text scannen“ wählen.';
   $('checkOut').innerHTML = '';
 }
-$('checkMode').addEventListener('click', function(e){ var b = e.target.closest('button[data-m]'); if (b) setCheckMode(b.dataset.m); });
+// Eine Auswahl für die ganze App: Startseite, laufende Kamera und „Zutaten“
+document.querySelectorAll('[data-mode]').forEach(function(g){ g.addEventListener('click', function(e){ var b = e.target.closest('button[data-m]'); if (b && b.dataset.m !== S.checkMode) setCheckMode(b.dataset.m); }); });
 setCheckMode(S.checkMode);
 $('bClear').addEventListener('click', function(){ $('ingrIn').value = ''; $('checkOut').innerHTML = ''; $('ingrIn').focus(); });
 
